@@ -61,6 +61,28 @@ describe("HTMLReporter", () => {
   });
 
   describe("config options", () => {
+    describe("boilerplate", () => {
+      it("should preserve literal dollar sequences in report content", async () => {
+        const reporter = new HTMLReporter({
+          testData: mockAggregatedResultSingle,
+          options: {
+            boilerplate: "template.html",
+            pageTitle: "Sample $$ $& $` $'",
+          },
+        });
+        const readFile = jest
+          .spyOn(fs, "readFileSync")
+          .mockReturnValueOnce("<body>{jesthtmlreporter-content}</body>");
+
+        try {
+          const { fullHtml, content } = await reporter.renderTestReport();
+          expect(fullHtml).toBe(`<body>${content}</body>`);
+        } finally {
+          readFile.mockRestore();
+        }
+      });
+    });
+
     describe("styleOverridePath", () => {
       it("should insert a link to the overriding stylesheet path", async () => {
         await renderReportToDOM({
