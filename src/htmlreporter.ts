@@ -75,7 +75,7 @@ class HTMLReporter {
         content,
         fullHtml: boilerplateContent.replace(
           "{jesthtmlreporter-content}",
-          content
+          () => content
         ),
       };
     }
