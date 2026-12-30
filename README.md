@@ -13,13 +13,18 @@
 		<small>Inspired by <a href="https://github.com/matthias-schuetz/karma-htmlfile-reporter">karma-htmlfile-reporter</a></small>
 		<br />
 		<br />
-		<div style="text-align:center">
-			<img src="https://user-images.githubusercontent.com/3501024/77887991-d511c480-726b-11ea-9ed8-2e581206900c.png" alt="" style="max-width:75%">
-		</div>
-		<br />
-		<br />
 	</p>
 </p>
+
+| Light theme | Dark theme |
+| --- | --- |
+| [![Report in the light theme](example/screenshots/light.png)](https://hargne.github.io/jest-html-reporter/example/) | [![Report in the dark theme](example/screenshots/dark.png)](https://hargne.github.io/jest-html-reporter/example/dark.html) |
+
+A failed test shows the error and where it happened in your code:
+
+![A failed test with its error message](example/screenshots/failed-test.png)
+
+**See it live:** [light theme](https://hargne.github.io/jest-html-reporter/example/) · [dark theme](https://hargne.github.io/jest-html-reporter/example/dark.html)
 
 ## Installation
 

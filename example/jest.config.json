@@ -1,0 +1,28 @@
+{
+  "rootDir": "..",
+  "roots": ["<rootDir>/example/tests"],
+  "testEnvironment": "node",
+  "testFailureExitCode": 0,
+  "reporters": [
+    "default",
+    [
+      "<rootDir>/dist",
+      {
+        "pageTitle": "Example Report",
+        "outputPath": "<rootDir>/example/index.html",
+        "includeFailureMsg": true,
+        "sort": "titleasc"
+      }
+    ],
+    [
+      "<rootDir>/dist",
+      {
+        "pageTitle": "Example Report",
+        "outputPath": "<rootDir>/example/dark.html",
+        "includeFailureMsg": true,
+        "sort": "titleasc",
+        "theme": "darkTheme"
+      }
+    ]
+  ]
+}

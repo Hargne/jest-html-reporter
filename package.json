@@ -15,6 +15,7 @@
     "test": "yarn lint && yarn jest",
     "test:watch": "yarn jest --watch --no-coverage",
     "bundle": "rollup -c",
+    "example": "yarn bundle && jest --config=example/jest.config.json",
     "build": "yarn test && yarn bundle",
     "prepublishOnly": "yarn build"
   },
