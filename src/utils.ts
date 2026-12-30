@@ -1,3 +1,4 @@
+import type { TestResult } from "@jest/test-result";
 import { promises as fs } from "fs";
 import stripAnsi from "strip-ansi";
 import path from "path";
@@ -142,6 +143,16 @@ export function removeExternalStackFrames(text: string): {
     return !remove;
   });
   return { text: lines.join("\n"), removedCount };
+}
+
+// Looks at the given tests rather than the totals of the suite, since a suite is
+// split into one part per status when sorting by status
+export function isFailingSuite(suite: TestResult): boolean {
+  return (
+    suite.testResults.some((test) => test.status === "failed") ||
+    // The suite failed to run
+    (suite.testResults.length === 0 && Boolean(suite.failureMessage))
+  );
 }
 
 export function sortAlphabetically(a: string, b: string, reversed = false) {

@@ -422,16 +422,37 @@ describe("HTMLReporter", () => {
   });
 
   describe("collapseSuitesByDefault", () => {
-    it("should show the contents of test suites by default", async () => {
-      await renderReportToDOM();
+    const getOpenSuites = () =>
+      Array.from(document.querySelectorAll("details.suite-container[open]"));
 
-      // Check that each <details> element has the "open" attribute
-      const detailsElements = document.querySelectorAll(
-        "details.suite-container"
-      );
-      detailsElements.forEach((el) => {
-        expect(el.hasAttribute("open")).toBe(true);
+    it("should only open failing suites by default", async () => {
+      await renderReportToDOM({
+        testData: mockAggregatedResultMultiple,
+        options: { sort: "status" },
       });
+
+      const suites = document.querySelectorAll("details.suite-container");
+      const openSuites = getOpenSuites();
+      expect(openSuites.length).toBeGreaterThan(0);
+      expect(openSuites.length).toBeLessThan(suites.length);
+      openSuites.forEach((suite) => {
+        const isEmpty = suite.querySelector(".test-result") === null;
+        expect(isEmpty || suite.querySelector(".failed") !== null).toBe(true);
+      });
+      // A suite that failed to run has no tests, but should still be open
+      expect(
+        openSuites.map((s) => s.querySelector(".suite-path")?.textContent)
+      ).toContain("test4-empty.js");
+    });
+
+    it("should open all suites if set to false", async () => {
+      await renderReportToDOM({
+        testData: mockAggregatedResultMultiple,
+        options: { collapseSuitesByDefault: false },
+      });
+      expect(getOpenSuites().length).toEqual(
+        document.querySelectorAll("details.suite-container").length
+      );
     });
 
     it("should hide the contents of test suites", async () => {

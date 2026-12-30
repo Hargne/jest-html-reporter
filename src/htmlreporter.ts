@@ -130,6 +130,12 @@ class HTMLReporter {
     };
   }
 
+  // Unless configured otherwise, only failing suites are open
+  private isSuiteOpen(suite: TestResult) {
+    const collapse = this.getConfigValue("collapseSuitesByDefault");
+    return collapse === undefined ? utils.isFailingSuite(suite) : !collapse;
+  }
+
   public renderTestSuiteHeader(parent: XMLElement, suite: TestResult) {
     const accordionHeader = parent.ele("summary", {
       class: "suite-info",
@@ -317,9 +323,7 @@ class HTMLReporter {
           const suiteContainer = reportBody.ele("details", {
             id: `suite-${suiteIndex + 1}`,
             class: "suite-container",
-            open: !this.getConfigValue("collapseSuitesByDefault")
-              ? ""
-              : undefined,
+            open: this.isSuiteOpen(suite) ? "" : undefined,
           });
           // Suite Information
           this.renderTestSuiteHeader(suiteContainer, suite);
