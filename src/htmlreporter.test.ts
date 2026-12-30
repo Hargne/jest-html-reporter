@@ -237,6 +237,48 @@ describe("HTMLReporter", () => {
       });
     });
 
+    describe("stack traces with node_modules", () => {
+      const renderFailure = (failureMessage: string) =>
+        renderReportToDOM({
+          testData: {
+            ...mockAggregatedResultSingle,
+            testResults: [
+              {
+                ...mockAggregatedResultSingle.testResults[0],
+                testResults: [
+                  {
+                    ...mockAggregatedResultSingle.testResults[0].testResults[1],
+                    failureMessages: [failureMessage],
+                  },
+                ],
+              },
+            ],
+          },
+          options: { includeFailureMsg: true },
+        });
+      const ownFrames = "Error: oops\n    at mine (src/a.test.js:1:2)";
+
+      it("should move them into a collapsed full stack trace", async () => {
+        const full = `${ownFrames}\n    at lib (node_modules/lib/index.js:3:4)`;
+        await renderFailure(full);
+
+        expect(document.querySelector(".failureMsg")?.textContent).toEqual(
+          ownFrames
+        );
+        const details = document.querySelector("details.stack-trace");
+        expect(details?.hasAttribute("open")).toBe(false);
+        expect(details?.querySelector("summary")?.textContent).toEqual(
+          "Show full stack trace (1 more line)"
+        );
+        expect(details?.querySelector("pre")?.textContent).toEqual(full);
+      });
+
+      it("should not offer a full stack trace if nothing was left out", async () => {
+        await renderFailure(ownFrames);
+        expect(document.querySelector(".stack-trace")).toBeNull();
+      });
+    });
+
     describe("includeSuiteFailure", () => {
       it("should include suite failure details when sorting by status", async () => {
         await renderReportToDOM({

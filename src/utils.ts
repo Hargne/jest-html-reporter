@@ -114,6 +114,36 @@ export function relativizeStackTrace(rootDir: string, text: string): string {
     .join("\n");
 }
 
+const EXTERNAL_FRAME = /[\s(/\\]node_modules[/\\]|[\s(](node:|internal\/)/;
+
+/**
+ * Removes stack trace lines that point to node_modules or Node.js internals.
+ * Lines without a location, such as "at new Promise (<anonymous>)", are treated
+ * the same way as the line before them.
+ */
+export function removeExternalStackFrames(text: string): {
+  text: string;
+  removedCount: number;
+} {
+  let removedCount = 0;
+  let previousRemoved = false;
+  const lines = text.split("\n").filter((line) => {
+    if (!STACK_FRAME.test(line)) {
+      previousRemoved = false;
+      return true;
+    }
+    const remove = line.includes("<anonymous>)")
+      ? previousRemoved
+      : EXTERNAL_FRAME.test(line);
+    previousRemoved = remove;
+    if (remove) {
+      removedCount++;
+    }
+    return !remove;
+  });
+  return { text: lines.join("\n"), removedCount };
+}
+
 export function sortAlphabetically(a: string, b: string, reversed = false) {
   if ((!reversed && a < b) || (reversed && a > b)) {
     return -1;

@@ -345,11 +345,7 @@ class HTMLReporter {
                 },
                 " "
               );
-              failureMsgDiv.ele(
-                "pre",
-                { class: "failureMsg" },
-                this.formatStackTrace(suite.failureMessage)
-              );
+              this.renderFailureMessage(failureMsgDiv, suite.failureMessage);
             }
             return;
           }
@@ -407,11 +403,7 @@ class HTMLReporter {
                       : failureMsg
                   )
                   .forEach((failureMsg) => {
-                    failureMsgDiv.ele(
-                      "pre",
-                      { class: "failureMsg" },
-                      this.formatStackTrace(failureMsg)
-                    );
+                    this.renderFailureMessage(failureMsgDiv, failureMsg);
                   });
               }
             });
@@ -438,6 +430,28 @@ class HTMLReporter {
       return reportBody;
     } catch (error) {
       utils.logError(error);
+    }
+  }
+
+  /**
+   * Renders the error along with the stack trace lines from the project itself.
+   * If any other lines were left out, the full stack trace is available below.
+   */
+  private renderFailureMessage(parent: XMLElement, failureMessage: string) {
+    const fullMessage = this.formatStackTrace(failureMessage);
+    const { text, removedCount } = utils.removeExternalStackFrames(fullMessage);
+    parent.ele("pre", { class: "failureMsg" }, text);
+
+    if (removedCount > 0) {
+      const fullStackTrace = parent.ele("details", { class: "stack-trace" });
+      fullStackTrace.ele(
+        "summary",
+        {},
+        `Show full stack trace (${removedCount} more ${
+          removedCount === 1 ? "line" : "lines"
+        })`
+      );
+      fullStackTrace.ele("pre", {}, fullMessage);
     }
   }
 

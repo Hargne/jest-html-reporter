@@ -5,6 +5,7 @@ import {
   logError,
   logMessage,
   relativizeStackTrace,
+  removeExternalStackFrames,
   replaceRootDirInPath,
   sanitizeOutput,
   toRelativePath,
@@ -126,6 +127,34 @@ describe("utils", () => {
     it("should leave stack frames alone if the root is the file system root", () => {
       const input = "    at fn (/src/a.test.ts:1:2)";
       expect(relativizeStackTrace("/", input)).toBe(input);
+    });
+  });
+
+  describe("removeExternalStackFrames", () => {
+    it("should only keep the message and the frames of the project", () => {
+      const input = [
+        "Error: node_modules/ is missing",
+        "    at Array.map (<anonymous>)",
+        "    at mine (src/a.test.js:1:2)",
+        "    at Array.forEach (<anonymous>)",
+        "    at circus (/repo/node_modules/jest-circus/run.js:1:2)",
+        "    at new Promise (<anonymous>)",
+        "    at node_modules/jest-runner/index.js:1:2",
+        "    at ticks (node:internal/process/task_queues:95:5)",
+        "    at legacy (internal/process/task_queues.js:95:5)",
+        "    at internalHelper (src/internal/helper.js:3:4)",
+        "    at win (C:\\repo\\node_modules\\jest\\index.js:1:2)",
+      ].join("\n");
+      expect(removeExternalStackFrames(input)).toEqual({
+        text: [
+          "Error: node_modules/ is missing",
+          "    at Array.map (<anonymous>)",
+          "    at mine (src/a.test.js:1:2)",
+          "    at Array.forEach (<anonymous>)",
+          "    at internalHelper (src/internal/helper.js:3:4)",
+        ].join("\n"),
+        removedCount: 6,
+      });
     });
   });
 
