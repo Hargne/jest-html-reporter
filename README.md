@@ -16,20 +16,23 @@
 	</p>
 </p>
 
-- **One self-contained HTML file** by default, with the styles included. Easy to share or store as a build artifact.
-- **Works with Jest 19–30.**
-- **Make it your own** with custom CSS, a dark theme or your own HTML boilerplate.
-- **Configurable through environment variables**, which is handy in CI.
-
-| Light theme | Dark theme |
-| --- | --- |
-| [![Report in the light theme](example/screenshots/light.png)](https://hargne.github.io/jest-html-reporter/example/) | [![Report in the dark theme](example/screenshots/dark.png)](https://hargne.github.io/jest-html-reporter/example/dark.html) |
+<p align="center">
+  <a href="https://hargne.github.io/jest-html-reporter/example/"><img src="example/screenshots/light.png" alt="Report in the light theme" width="49%"></a>
+  <a href="https://hargne.github.io/jest-html-reporter/example/dark.html"><img src="example/screenshots/dark.png" alt="Report in the dark theme" width="49%"></a>
+</p>
 
 A failed test shows the error and where it happened in your code:
 
 ![A failed test with its error message](example/screenshots/failed-test.png)
 
 **See it live:** [light theme](https://hargne.github.io/jest-html-reporter/example/) · [dark theme](https://hargne.github.io/jest-html-reporter/example/dark.html)
+
+## Features
+
+- **One self-contained HTML file** by default, with the styles included. Easy to share or store as a build artifact.
+- **Works with Jest 19–30.**
+- **Make it your own** with custom CSS, a dark theme or your own HTML boilerplate.
+- **Configurable through environment variables**
 
 ## Quick start
 
@@ -45,13 +48,16 @@ Add it to your Jest config (`jest.config.json`):
 
 ```json
 {
-	"reporters": [
-		"default",
-		["jest-html-reporter", {
-			"pageTitle": "Test Report",
-			"includeFailureMsg": true
-		}]
-	]
+  "reporters": [
+    "default",
+    [
+      "jest-html-reporter",
+      {
+        "pageTitle": "Test Report",
+        "includeFailureMsg": true
+      }
+    ]
+  ]
 }
 ```
 
@@ -65,7 +71,7 @@ You can also generate the report after Jest has finished, instead of running it 
 
 ```json
 {
-	"testResultsProcessor": "jest-html-reporter"
+  "testResultsProcessor": "jest-html-reporter"
 }
 ```
 
@@ -73,8 +79,8 @@ In this mode, options can't be set in the Jest config. Put them in a file named 
 
 ```json
 {
-	"pageTitle": "Test Report",
-	"includeFailureMsg": true
+  "pageTitle": "Test Report",
+  "includeFailureMsg": true
 }
 ```
 
@@ -82,10 +88,10 @@ or under a `"jest-html-reporter"` key in `package.json`:
 
 ```json
 {
-	"jest-html-reporter": {
-		"pageTitle": "Test Report",
-		"includeFailureMsg": true
-	}
+  "jest-html-reporter": {
+    "pageTitle": "Test Report",
+    "includeFailureMsg": true
+  }
 }
 ```
 
@@ -93,52 +99,52 @@ or under a `"jest-html-reporter"` key in `package.json`:
 
 ### Output
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| **`outputPath`** | `string` | `./test-report.html` | Full path for the output report file (**must end in `.html`**). |
-| **`append`** | `boolean` | `false` | Append test results to an existing report. |
-| **`boilerplate`** | `string` | `null` | Path to an HTML boilerplate file. The `{jesthtmlreporter-content}` variable will be replaced with test results. |
-| **`useCssFile`** | `boolean` | `false` | Link to the CSS file instead of inlining styles. |
+| Option            | Type      | Default              | Description                                                                                                     |
+| ----------------- | --------- | -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **`outputPath`**  | `string`  | `./test-report.html` | Full path for the output report file (**must end in `.html`**).                                                 |
+| **`append`**      | `boolean` | `false`              | Append test results to an existing report.                                                                      |
+| **`boilerplate`** | `string`  | `null`               | Path to an HTML boilerplate file. The `{jesthtmlreporter-content}` variable will be replaced with test results. |
+| **`useCssFile`**  | `boolean` | `false`              | Link to the CSS file instead of inlining styles.                                                                |
 
 ### Content
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| **`includeFailureMsg`** | `boolean` | `false` | Show detailed error messages for failed tests. |
-| **`includeStackTrace`** | `boolean` | `true` | Show stack traces for failed tests. Lines from `node_modules` are collapsed. |
-| **`includeSuiteFailure`** | `boolean` | `false` | Show detailed errors for entire failed test suites. |
-| **`includeConsoleLog`** | `boolean` | `false` | Include `console.log` outputs in the report (**requires** `--verbose=false`). |
-| **`hideConsoleLogOrigin`** | `boolean` | `false` | Hide `console.log` origin (stack trace) in the report (**requires** `--verbose=false`). |
-| **`includeObsoleteSnapshots`** | `boolean` | `false` | Show obsolete snapshot names. |
-| **`additionalInformation`** | `Array<{ label: string; value: string; }>` | `null` | A list of additional information to be added to the top of the report. |
-| **`statusIgnoreFilter`** | `string` | `null` | **Comma-separated** list of statuses to exclude: `"passed"`, `"pending"`, `"failed"`. |
-| **`sort`** | `string` | `null` | Sort the test results. See [sorting](#sorting). |
+| Option                         | Type                                       | Default | Description                                                                             |
+| ------------------------------ | ------------------------------------------ | ------- | --------------------------------------------------------------------------------------- |
+| **`includeFailureMsg`**        | `boolean`                                  | `false` | Show detailed error messages for failed tests.                                          |
+| **`includeStackTrace`**        | `boolean`                                  | `true`  | Show stack traces for failed tests. Lines from `node_modules` are collapsed.            |
+| **`includeSuiteFailure`**      | `boolean`                                  | `false` | Show detailed errors for entire failed test suites.                                     |
+| **`includeConsoleLog`**        | `boolean`                                  | `false` | Include `console.log` outputs in the report (**requires** `--verbose=false`).           |
+| **`hideConsoleLogOrigin`**     | `boolean`                                  | `false` | Hide `console.log` origin (stack trace) in the report (**requires** `--verbose=false`). |
+| **`includeObsoleteSnapshots`** | `boolean`                                  | `false` | Show obsolete snapshot names.                                                           |
+| **`additionalInformation`**    | `Array<{ label: string; value: string; }>` | `null`  | A list of additional information to be added to the top of the report.                  |
+| **`statusIgnoreFilter`**       | `string`                                   | `null`  | **Comma-separated** list of statuses to exclude: `"passed"`, `"pending"`, `"failed"`.   |
+| **`sort`**                     | `string`                                   | `null`  | Sort the test results. See [sorting](#sorting).                                         |
 
 ### Appearance
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| **`pageTitle`** | `string` | `"Test Report"` | Title of the document and top-level heading. |
-| **`logo`** | `string` | `null` | Path to an image file to display in the report header. |
-| **`theme`** | `string` | `defaultTheme` | Theme of the report: `defaultTheme` or `darkTheme`. |
-| **`styleOverridePath`** | `string` | `null` | Path to a CSS file to use instead of the theme. |
-| **`customScriptPath`** | `string` | `null` | Path to an external script file injected into the report. |
-| **`collapseSuitesByDefault`** | `boolean` | `undefined` | By default, failing test suites are open and all others are collapsed. Set to `true` to collapse all suites, or `false` to open all of them. |
-| **`dateFormat`** | `string` | `yyyy-mm-dd HH:MM:ss` | Date format for timestamps. See the [available formats](https://github.com/felixge/node-dateformat#mask-options). |
-| **`executionTimeWarningThreshold`** | `number` | `5` | Warn if a test suite exceeds this execution time (in seconds). |
+| Option                              | Type      | Default               | Description                                                                                                                                  |
+| ----------------------------------- | --------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`pageTitle`**                     | `string`  | `"Test Report"`       | Title of the document and top-level heading.                                                                                                 |
+| **`logo`**                          | `string`  | `null`                | Path to an image file to display in the report header.                                                                                       |
+| **`theme`**                         | `string`  | `defaultTheme`        | Theme of the report: `defaultTheme` or `darkTheme`.                                                                                          |
+| **`styleOverridePath`**             | `string`  | `null`                | Path to a CSS file to use instead of the theme.                                                                                              |
+| **`customScriptPath`**              | `string`  | `null`                | Path to an external script file injected into the report.                                                                                    |
+| **`collapseSuitesByDefault`**       | `boolean` | `undefined`           | By default, failing test suites are open and all others are collapsed. Set to `true` to collapse all suites, or `false` to open all of them. |
+| **`dateFormat`**                    | `string`  | `yyyy-mm-dd HH:MM:ss` | Date format for timestamps. See the [available formats](https://github.com/felixge/node-dateformat#mask-options).                            |
+| **`executionTimeWarningThreshold`** | `number`  | `5`                   | Warn if a test suite exceeds this execution time (in seconds).                                                                               |
 
 ### Sorting
 
 Available values for the `sort` option:
 
-| Value | Order |
-| --- | --- |
-| `status` | By test status: pending, failed, passed |
+| Value                   | Order                                                                    |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `status`                | By test status: pending, failed, passed                                  |
 | `status:{custom-order}` | By test status in your own order, such as `status:failed,passed,pending` |
-| `executionasc` | By execution time, fastest first |
-| `executiondesc` | By execution time, slowest first |
-| `titleasc` | By file path and test name, A to Z |
-| `titledesc` | By file path and test name, Z to A |
+| `executionasc`          | By execution time, fastest first                                         |
+| `executiondesc`         | By execution time, slowest first                                         |
+| `titleasc`              | By file path and test name, A to Z                                       |
+| `titledesc`             | By file path and test name, Z to A                                       |
 
 Sorting by status splits a test suite with mixed results into one section per status.
 
