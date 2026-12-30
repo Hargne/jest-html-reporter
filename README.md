@@ -123,7 +123,34 @@ All the configuration options provided in the table above are available via envi
 
 **\*NOTE:** Environment variables will take precedence over configurations set in jesthtmlreporter.config.json and package.json\*
 
-### CI Example
+### GitHub Actions
+
+This workflow runs your tests and uploads the report as an artifact. `if: always()` makes sure that the report is uploaded when tests fail, which is when you need it the most.
+
+```yaml
+name: Tests
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx jest
+        env:
+          JEST_HTML_REPORTER_PAGE_TITLE: Test Report (${{ github.ref_name }})
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-report
+          path: test-report.html
+```
+
+### Naming the report after the current branch
 
 Here is an example of dynamically naming your output file and test report title to match your current branch that one might see in a automated deployment pipeline before running their tests.
 
