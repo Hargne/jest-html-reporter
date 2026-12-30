@@ -81,9 +81,13 @@ class HTMLReporter {
     }
 
     // Create HTML and apply reporter content
-    const report = xmlbuilder.create({ html: {} });
+    const report = xmlbuilder.create({ html: { "@lang": "en" } });
     const headTag = report.ele("head");
     headTag.ele("meta", { charset: "utf-8" });
+    headTag.ele("meta", {
+      name: "viewport",
+      content: "width=device-width, initial-scale=1",
+    });
     headTag.ele("title", {}, this.getConfigValue("pageTitle"));
 
     // Default to the currently set theme
@@ -121,7 +125,7 @@ class HTMLReporter {
       );
     }
     return {
-      fullHtml: report.toString(),
+      fullHtml: `<!DOCTYPE html>\n${report.toString()}`,
       content: reportContent ? reportContent.toString() : "",
     };
   }

@@ -32,8 +32,15 @@ describe("HTMLReporter", () => {
       });
       const report = await reporter.generate();
       expect(report).toBeDefined();
-      expect(report?.toString().substring(0, 6)).toEqual("<html>");
+      expect(report).toMatch(/^<!DOCTYPE html>\n<html lang="en">/);
       mockedFS.mockRestore();
+    });
+
+    it("should lay the report out at the width of the device", async () => {
+      await renderReportToDOM();
+      expect(
+        document.querySelector('meta[name="viewport"]')?.getAttribute("content")
+      ).toEqual("width=device-width, initial-scale=1");
     });
   });
 
