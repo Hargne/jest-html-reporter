@@ -16,6 +16,11 @@
 	</p>
 </p>
 
+- **One self-contained HTML file** by default, with the styles included. Easy to share or store as a build artifact.
+- **Works with Jest 19–30.**
+- **Make it your own** with custom CSS, a dark theme or your own HTML boilerplate.
+- **Configurable through environment variables**, which is handy in CI.
+
 | Light theme | Dark theme |
 | --- | --- |
 | [![Report in the light theme](example/screenshots/light.png)](https://hargne.github.io/jest-html-reporter/example/) | [![Report in the dark theme](example/screenshots/dark.png)](https://hargne.github.io/jest-html-reporter/example/dark.html) |
