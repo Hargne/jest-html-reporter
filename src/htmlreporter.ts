@@ -81,9 +81,13 @@ class HTMLReporter {
     }
 
     // Create HTML and apply reporter content
-    const report = xmlbuilder.create({ html: {} });
+    const report = xmlbuilder.create({ html: { "@lang": "en" } });
     const headTag = report.ele("head");
     headTag.ele("meta", { charset: "utf-8" });
+    headTag.ele("meta", {
+      name: "viewport",
+      content: "width=device-width, initial-scale=1",
+    });
     headTag.ele("title", {}, this.getConfigValue("pageTitle"));
 
     // Default to the currently set theme
@@ -121,9 +125,15 @@ class HTMLReporter {
       );
     }
     return {
-      fullHtml: report.toString(),
+      fullHtml: `<!DOCTYPE html>\n${report.toString()}`,
       content: reportContent ? reportContent.toString() : "",
     };
+  }
+
+  // Unless configured otherwise, only failing suites are open
+  private isSuiteOpen(suite: TestResult) {
+    const collapse = this.getConfigValue("collapseSuitesByDefault");
+    return collapse === undefined ? utils.isFailingSuite(suite) : !collapse;
   }
 
   public renderTestSuiteHeader(parent: XMLElement, suite: TestResult) {
@@ -131,7 +141,11 @@ class HTMLReporter {
       class: "suite-info",
     });
 
-    accordionHeader.ele("div", { class: "suite-path" }, suite.testFilePath);
+    accordionHeader.ele(
+      "div",
+      { class: "suite-path" },
+      utils.toRelativePath(this.getRootDir(), suite.testFilePath)
+    );
     const executionTime = (suite.perfStats.end - suite.perfStats.start) / 1000;
     const suiteExecutionTimeClass = ["suite-time"];
     if (
@@ -309,9 +323,7 @@ class HTMLReporter {
           const suiteContainer = reportBody.ele("details", {
             id: `suite-${suiteIndex + 1}`,
             class: "suite-container",
-            open: !this.getConfigValue("collapseSuitesByDefault")
-              ? ""
-              : undefined,
+            open: this.isSuiteOpen(suite) ? "" : undefined,
           });
           // Suite Information
           this.renderTestSuiteHeader(suiteContainer, suite);
@@ -337,11 +349,7 @@ class HTMLReporter {
                 },
                 " "
               );
-              failureMsgDiv.ele(
-                "pre",
-                { class: "failureMsg" },
-                utils.sanitizeOutput(suite.failureMessage)
-              );
+              this.renderFailureMessage(failureMsgDiv, suite.failureMessage);
             }
             return;
           }
@@ -399,11 +407,7 @@ class HTMLReporter {
                       : failureMsg
                   )
                   .forEach((failureMsg) => {
-                    failureMsgDiv.ele(
-                      "pre",
-                      { class: "failureMsg" },
-                      utils.sanitizeOutput(failureMsg)
-                    );
+                    this.renderFailureMessage(failureMsgDiv, failureMsg);
                   });
               }
             });
@@ -430,6 +434,28 @@ class HTMLReporter {
       return reportBody;
     } catch (error) {
       utils.logError(error);
+    }
+  }
+
+  /**
+   * Renders the error along with the stack trace lines from the project itself.
+   * If any other lines were left out, the full stack trace is available below.
+   */
+  private renderFailureMessage(parent: XMLElement, failureMessage: string) {
+    const fullMessage = this.formatStackTrace(failureMessage);
+    const { text, removedCount } = utils.removeExternalStackFrames(fullMessage);
+    parent.ele("pre", { class: "failureMsg" }, text);
+
+    if (removedCount > 0) {
+      const fullStackTrace = parent.ele("details", { class: "stack-trace" });
+      fullStackTrace.ele(
+        "summary",
+        {},
+        `Show full stack trace (${removedCount} more ${
+          removedCount === 1 ? "line" : "lines"
+        })`
+      );
+      fullStackTrace.ele("pre", {}, fullMessage);
     }
   }
 
@@ -461,7 +487,7 @@ class HTMLReporter {
           logElement.ele(
             "pre",
             { class: "suite-consolelog-item-origin" },
-            utils.sanitizeOutput(log.origin)
+            this.formatStackTrace(log.origin)
           );
         }
         logElement.ele(
@@ -516,6 +542,21 @@ class HTMLReporter {
       }
       return container;
     }
+  }
+
+  /**
+   * The project root. Jest does not provide its config to test results
+   * processors, in which case the working directory is used.
+   */
+  private getRootDir() {
+    return this.jestConfig?.rootDir ?? process.cwd();
+  }
+
+  private formatStackTrace(text: string) {
+    return utils.relativizeStackTrace(
+      this.getRootDir(),
+      utils.sanitizeOutput(text)
+    );
   }
 
   /**

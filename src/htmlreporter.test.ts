@@ -3,6 +3,7 @@ import fs from "fs";
 import HTMLReporter from "./htmlreporter";
 import mockAggregatedResultSingle from "./__mock__/mockAggregatedResultSingle";
 import mockAggregatedResultMultiple from "./__mock__/mockAggregatedResultMultiple";
+import mockJestGlobalConfig from "./__mock__/mockJestGlobalConfig";
 import { JestHTMLReporterProps } from "./types";
 
 describe("HTMLReporter", () => {
@@ -32,8 +33,15 @@ describe("HTMLReporter", () => {
       });
       const report = await reporter.generate();
       expect(report).toBeDefined();
-      expect(report?.toString().substring(0, 6)).toEqual("<html>");
+      expect(report).toMatch(/^<!DOCTYPE html>\n<html lang="en">/);
       mockedFS.mockRestore();
+    });
+
+    it("should lay the report out at the width of the device", async () => {
+      await renderReportToDOM();
+      expect(
+        document.querySelector('meta[name="viewport"]')?.getAttribute("content")
+      ).toEqual("width=device-width, initial-scale=1");
     });
   });
 
@@ -57,6 +65,17 @@ describe("HTMLReporter", () => {
       );
 
       delete process.env.JEST_HTML_REPORTER_LOGO;
+    });
+  });
+
+  describe("suite path", () => {
+    it("should be relative to the root directory", async () => {
+      await renderReportToDOM({
+        jestConfig: { ...mockJestGlobalConfig, rootDir: "/mocked/path" },
+      });
+      expect(document.querySelector(".suite-path")?.textContent).toEqual(
+        "to/test.ts"
+      );
     });
   });
 
@@ -218,6 +237,48 @@ describe("HTMLReporter", () => {
       });
     });
 
+    describe("stack traces with node_modules", () => {
+      const renderFailure = (failureMessage: string) =>
+        renderReportToDOM({
+          testData: {
+            ...mockAggregatedResultSingle,
+            testResults: [
+              {
+                ...mockAggregatedResultSingle.testResults[0],
+                testResults: [
+                  {
+                    ...mockAggregatedResultSingle.testResults[0].testResults[1],
+                    failureMessages: [failureMessage],
+                  },
+                ],
+              },
+            ],
+          },
+          options: { includeFailureMsg: true },
+        });
+      const ownFrames = "Error: oops\n    at mine (src/a.test.js:1:2)";
+
+      it("should move them into a collapsed full stack trace", async () => {
+        const full = `${ownFrames}\n    at lib (node_modules/lib/index.js:3:4)`;
+        await renderFailure(full);
+
+        expect(document.querySelector(".failureMsg")?.textContent).toEqual(
+          ownFrames
+        );
+        const details = document.querySelector("details.stack-trace");
+        expect(details?.hasAttribute("open")).toBe(false);
+        expect(details?.querySelector("summary")?.textContent).toEqual(
+          "Show full stack trace (1 more line)"
+        );
+        expect(details?.querySelector("pre")?.textContent).toEqual(full);
+      });
+
+      it("should not offer a full stack trace if nothing was left out", async () => {
+        await renderFailure(ownFrames);
+        expect(document.querySelector(".stack-trace")).toBeNull();
+      });
+    });
+
     describe("includeSuiteFailure", () => {
       it("should include suite failure details when sorting by status", async () => {
         await renderReportToDOM({
@@ -361,16 +422,37 @@ describe("HTMLReporter", () => {
   });
 
   describe("collapseSuitesByDefault", () => {
-    it("should show the contents of test suites by default", async () => {
-      await renderReportToDOM();
+    const getOpenSuites = () =>
+      Array.from(document.querySelectorAll("details.suite-container[open]"));
 
-      // Check that each <details> element has the "open" attribute
-      const detailsElements = document.querySelectorAll(
-        "details.suite-container"
-      );
-      detailsElements.forEach((el) => {
-        expect(el.hasAttribute("open")).toBe(true);
+    it("should only open failing suites by default", async () => {
+      await renderReportToDOM({
+        testData: mockAggregatedResultMultiple,
+        options: { sort: "status" },
       });
+
+      const suites = document.querySelectorAll("details.suite-container");
+      const openSuites = getOpenSuites();
+      expect(openSuites.length).toBeGreaterThan(0);
+      expect(openSuites.length).toBeLessThan(suites.length);
+      openSuites.forEach((suite) => {
+        const isEmpty = suite.querySelector(".test-result") === null;
+        expect(isEmpty || suite.querySelector(".failed") !== null).toBe(true);
+      });
+      // A suite that failed to run has no tests, but should still be open
+      expect(
+        openSuites.map((s) => s.querySelector(".suite-path")?.textContent)
+      ).toContain("test4-empty.js");
+    });
+
+    it("should open all suites if set to false", async () => {
+      await renderReportToDOM({
+        testData: mockAggregatedResultMultiple,
+        options: { collapseSuitesByDefault: false },
+      });
+      expect(getOpenSuites().length).toEqual(
+        document.querySelectorAll("details.suite-container").length
+      );
     });
 
     it("should hide the contents of test suites", async () => {

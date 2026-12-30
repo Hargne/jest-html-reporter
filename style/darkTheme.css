@@ -169,12 +169,19 @@ header {
 .failureMessages.suiteFailure {
   border-top: none;
 }
-.failureMsg {
+.failureMsg,
+.stack-trace pre {
   white-space: pre-wrap;
   white-space: -moz-pre-wrap;
   white-space: -pre-wrap;
   white-space: -o-pre-wrap;
   word-wrap: break-word;
+}
+.stack-trace {
+  margin-bottom: 1rem;
+}
+.stack-trace summary {
+  cursor: pointer;
 }
 
 .suite-container {

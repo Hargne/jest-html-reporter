@@ -16,7 +16,8 @@ export interface JestHTMLReporterConfiguration {
   }[];
   append: boolean;
   boilerplate?: string;
-  collapseSuitesByDefault: boolean;
+  /** Collapses all suites except failing ones if left out */
+  collapseSuitesByDefault?: boolean;
   customScriptPath?: string;
   dateFormat: string;
   executionTimeWarningThreshold: number;

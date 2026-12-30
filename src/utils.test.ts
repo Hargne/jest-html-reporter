@@ -4,8 +4,11 @@ import {
   appendToHTML,
   logError,
   logMessage,
+  relativizeStackTrace,
+  removeExternalStackFrames,
   replaceRootDirInPath,
   sanitizeOutput,
+  toRelativePath,
 } from "./utils";
 
 jest.mock("fs", () => ({
@@ -88,6 +91,70 @@ describe("utils", () => {
       );
       expect(mockReadFile).not.toHaveBeenCalled();
       expect(mockWriteFile).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("toRelativePath", () => {
+    it("should make absolute paths relative to the root directory", () => {
+      expect(toRelativePath("/repo", "/repo/src/a.test.ts")).toBe(
+        path.join("src", "a.test.ts")
+      );
+    });
+
+    it("should keep paths that are already relative", () => {
+      expect(toRelativePath("/repo", "src/a.test.ts")).toBe("src/a.test.ts");
+    });
+  });
+
+  describe("relativizeStackTrace", () => {
+    it("should shorten stack frames but not the error message", () => {
+      const input = [
+        "Error: Expected /repo/src/a.ts to exist",
+        "    at fn (/repo/src/a.test.ts:1:2)",
+        "    at file:///repo/src/b.mjs:3:4",
+        "    at other (/elsewhere/c.js:5:6)",
+      ].join("\n");
+      expect(relativizeStackTrace("/repo", input)).toBe(
+        [
+          "Error: Expected /repo/src/a.ts to exist",
+          "    at fn (src/a.test.ts:1:2)",
+          "    at src/b.mjs:3:4",
+          "    at other (/elsewhere/c.js:5:6)",
+        ].join("\n")
+      );
+    });
+
+    it("should leave stack frames alone if the root is the file system root", () => {
+      const input = "    at fn (/src/a.test.ts:1:2)";
+      expect(relativizeStackTrace("/", input)).toBe(input);
+    });
+  });
+
+  describe("removeExternalStackFrames", () => {
+    it("should only keep the message and the frames of the project", () => {
+      const input = [
+        "Error: node_modules/ is missing",
+        "    at Array.map (<anonymous>)",
+        "    at mine (src/a.test.js:1:2)",
+        "    at Array.forEach (<anonymous>)",
+        "    at circus (/repo/node_modules/jest-circus/run.js:1:2)",
+        "    at new Promise (<anonymous>)",
+        "    at node_modules/jest-runner/index.js:1:2",
+        "    at ticks (node:internal/process/task_queues:95:5)",
+        "    at legacy (internal/process/task_queues.js:95:5)",
+        "    at internalHelper (src/internal/helper.js:3:4)",
+        "    at win (C:\\repo\\node_modules\\jest\\index.js:1:2)",
+      ].join("\n");
+      expect(removeExternalStackFrames(input)).toEqual({
+        text: [
+          "Error: node_modules/ is missing",
+          "    at Array.map (<anonymous>)",
+          "    at mine (src/a.test.js:1:2)",
+          "    at Array.forEach (<anonymous>)",
+          "    at internalHelper (src/internal/helper.js:3:4)",
+        ].join("\n"),
+        removedCount: 6,
+      });
     });
   });
 

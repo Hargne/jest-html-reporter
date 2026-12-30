@@ -8,7 +8,7 @@ The format of the code is handled by the use of [Prettier](https://github.com/pr
 
 ### Testing
 
-This project is using [Jest](https://github.com/facebook/jest) for testing and the test specifications should be placed within the _/test_ folder.
+This project is using [Jest](https://github.com/facebook/jest) for testing and the test specifications should be placed next to the code they test in the _/src_ folder, named `*.test.ts`.
 All functionality should have it's use-cases somewhat thoroughly tested (best sentence ever, thank you very much).
 
 ## Pull Requests

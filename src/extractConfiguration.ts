@@ -14,7 +14,7 @@ const defaultValues: JestHTMLReporterConfiguration = {
   additionalInformation: [],
   append: false,
   boilerplate: undefined,
-  collapseSuitesByDefault: false,
+  collapseSuitesByDefault: undefined,
   customScriptPath: undefined,
   dateFormat: "yyyy-mm-dd HH:MM:ss",
   executionTimeWarningThreshold: 5,

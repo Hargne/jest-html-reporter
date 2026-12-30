@@ -1,3 +1,4 @@
+import type { TestResult } from "@jest/test-result";
 import { promises as fs } from "fs";
 import stripAnsi from "strip-ansi";
 import path from "path";
@@ -85,6 +86,72 @@ export function replaceRootDirInPath(
   return path.resolve(
     rootDir,
     path.normalize(`./${filePath.slice("<rootDir>".length)}`)
+  );
+}
+
+// Shortens an absolute file path to be relative to the given root directory
+export function toRelativePath(rootDir: string, filePath: string): string {
+  return path.isAbsolute(filePath)
+    ? path.relative(rootDir, filePath)
+    : filePath;
+}
+
+const STACK_FRAME = /^\s+at /;
+
+// Removes the root directory from the stack trace lines of the given text.
+// Other lines are left as they are, since paths there may be part of the error.
+export function relativizeStackTrace(rootDir: string, text: string): string {
+  const prefix = rootDir.endsWith(path.sep) ? rootDir : rootDir + path.sep;
+  if (prefix === path.sep) {
+    return text;
+  }
+  return text
+    .split("\n")
+    .map((line) =>
+      STACK_FRAME.test(line)
+        ? line.split(`file://${prefix}`).join("").split(prefix).join("")
+        : line
+    )
+    .join("\n");
+}
+
+const EXTERNAL_FRAME = /[\s(/\\]node_modules[/\\]|[\s(](node:|internal\/)/;
+
+/**
+ * Removes stack trace lines that point to node_modules or Node.js internals.
+ * Lines without a location, such as "at new Promise (<anonymous>)", are treated
+ * the same way as the line before them.
+ */
+export function removeExternalStackFrames(text: string): {
+  text: string;
+  removedCount: number;
+} {
+  let removedCount = 0;
+  let previousRemoved = false;
+  const lines = text.split("\n").filter((line) => {
+    if (!STACK_FRAME.test(line)) {
+      previousRemoved = false;
+      return true;
+    }
+    const remove = line.includes("<anonymous>)")
+      ? previousRemoved
+      : EXTERNAL_FRAME.test(line);
+    previousRemoved = remove;
+    if (remove) {
+      removedCount++;
+    }
+    return !remove;
+  });
+  return { text: lines.join("\n"), removedCount };
+}
+
+// Looks at the given tests rather than the totals of the suite, since a suite is
+// split into one part per status when sorting by status
+export function isFailingSuite(suite: TestResult): boolean {
+  return (
+    suite.testResults.some((test) => test.status === "failed") ||
+    // The suite failed to run
+    (suite.testResults.length === 0 && Boolean(suite.failureMessage))
   );
 }
 
