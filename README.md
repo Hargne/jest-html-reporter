@@ -40,12 +40,14 @@ $ yarn add jest-html-reporter --dev
 Configure Jest to process the test results by adding the following entry to the Jest config (jest.config.json):
 
 ```JSON
-"reporters": [
-	"default",
-	["./node_modules/jest-html-reporter", {
-		"pageTitle": "Test Report"
-	}]
-]
+{
+	"reporters": [
+		"default",
+		["./node_modules/jest-html-reporter", {
+			"pageTitle": "Test Report"
+		}]
+	]
+}
 ```
 
 As you run Jest from within the terminal, a file called _test-report.html_ will be created within your root folder containing information about your tests.
@@ -66,7 +68,7 @@ To run the reporter as a test results processor (after Jest is complete instead 
 
 ```JSON
 {
-	"pageTitle": "Test Report",
+	"pageTitle": "Test Report"
 }
 ```
 
@@ -74,9 +76,8 @@ or via adding a key to `package.json` named "jest-html-reporter":
 
 ```JSON
 {
-	...
 	"jest-html-reporter": {
-		"pageTitle": "Test Report",
+		"pageTitle": "Test Report"
 	}
 }
 ```
