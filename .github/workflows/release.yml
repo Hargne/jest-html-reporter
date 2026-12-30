@@ -23,7 +23,7 @@ jobs:
 
     permissions:
       contents: write
-      packages: write
+      id-token: write # Lets npm verify this workflow (trusted publishing)
 
     steps:
       - name: Ensure running on master
@@ -41,9 +41,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24 # Trusted publishing requires npm 11.5.1 or later
           registry-url: https://registry.npmjs.org/
-          cache: yarn
 
       - name: Install deps
         run: yarn install --frozen-lockfile
@@ -102,13 +101,15 @@ jobs:
           git add package.json yarn.lock || true
           git commit -m "chore(release): v${{ steps.version.outputs.next }}"
           git tag v${{ steps.version.outputs.next }}
-          git push origin HEAD --tags
 
       - name: Publish to npm
         if: ${{ !inputs.dry_run }}
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      # Pushed after publishing, so that a failed publish can simply be run again
+      - name: Push version commit and tag
+        if: ${{ !inputs.dry_run }}
+        run: git push --atomic origin HEAD v${{ steps.version.outputs.next }}
 
       - name: Create GitHub Release
         if: ${{ !inputs.dry_run }}
