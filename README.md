@@ -31,63 +31,60 @@ A failed test shows the error and where it happened in your code:
 
 **See it live:** [light theme](https://hargne.github.io/jest-html-reporter/example/) · [dark theme](https://hargne.github.io/jest-html-reporter/example/dark.html)
 
-## Installation
+## Quick start
 
-**npm:**
+Install the package:
 
-```
-$ npm install jest-html-reporter --save-dev
-```
-
-**yarn:**
-
-```
-$ yarn add jest-html-reporter --dev
+```bash
+npm install jest-html-reporter --save-dev
+# or
+yarn add jest-html-reporter --dev
 ```
 
-## Usage
+Add it to your Jest config (`jest.config.json`):
 
-Configure Jest to process the test results by adding the following entry to the Jest config (jest.config.json):
-
-```JSON
+```json
 {
 	"reporters": [
 		"default",
-		["./node_modules/jest-html-reporter", {
-			"pageTitle": "Test Report"
+		["jest-html-reporter", {
+			"pageTitle": "Test Report",
+			"includeFailureMsg": true
 		}]
 	]
 }
 ```
 
-As you run Jest from within the terminal, a file called _test-report.html_ will be created within your root folder containing information about your tests.
+The next time you run Jest, the report is saved as `test-report.html` in the folder you ran it from.
 
-There are multiple configuration options available. Read more about these further down in this document.
+Error messages are left out of the report unless `includeFailureMsg` is enabled. See [all options](#-configuration-options-all-optional) below.
 
-#### Alternative Usage as a Test Results Processor
+### Using it as a test results processor
 
-To run the reporter as a test results processor (after Jest is complete instead of running in parallel), add the following entry to the Jest config (jest.config.json):
+You can also generate the report after Jest has finished, instead of running it as a reporter. This is the only way to use it with Jest 19:
 
-```JSON
+```json
 {
-	"testResultsProcessor": "./node_modules/jest-html-reporter"
+	"testResultsProcessor": "jest-html-reporter"
 }
 ```
 
-**Note:** When running as a testResultsProcessor, the configuration needs either to be placed within a new file named `jesthtmlreporter.config.json` residing in the root folder
+In this mode, options can't be set in the Jest config. Put them in a file named `jesthtmlreporter.config.json` in the root folder:
 
-```JSON
+```json
 {
-	"pageTitle": "Test Report"
+	"pageTitle": "Test Report",
+	"includeFailureMsg": true
 }
 ```
 
-or via adding a key to `package.json` named "jest-html-reporter":
+or under a `"jest-html-reporter"` key in `package.json`:
 
-```JSON
+```json
 {
 	"jest-html-reporter": {
-		"pageTitle": "Test Report"
+		"pageTitle": "Test Report",
+		"includeFailureMsg": true
 	}
 }
 ```
