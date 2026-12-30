@@ -4,8 +4,10 @@ import {
   appendToHTML,
   logError,
   logMessage,
+  relativizeStackTrace,
   replaceRootDirInPath,
   sanitizeOutput,
+  toRelativePath,
 } from "./utils";
 
 jest.mock("fs", () => ({
@@ -88,6 +90,42 @@ describe("utils", () => {
       );
       expect(mockReadFile).not.toHaveBeenCalled();
       expect(mockWriteFile).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("toRelativePath", () => {
+    it("should make absolute paths relative to the root directory", () => {
+      expect(toRelativePath("/repo", "/repo/src/a.test.ts")).toBe(
+        path.join("src", "a.test.ts")
+      );
+    });
+
+    it("should keep paths that are already relative", () => {
+      expect(toRelativePath("/repo", "src/a.test.ts")).toBe("src/a.test.ts");
+    });
+  });
+
+  describe("relativizeStackTrace", () => {
+    it("should shorten stack frames but not the error message", () => {
+      const input = [
+        "Error: Expected /repo/src/a.ts to exist",
+        "    at fn (/repo/src/a.test.ts:1:2)",
+        "    at file:///repo/src/b.mjs:3:4",
+        "    at other (/elsewhere/c.js:5:6)",
+      ].join("\n");
+      expect(relativizeStackTrace("/repo", input)).toBe(
+        [
+          "Error: Expected /repo/src/a.ts to exist",
+          "    at fn (src/a.test.ts:1:2)",
+          "    at src/b.mjs:3:4",
+          "    at other (/elsewhere/c.js:5:6)",
+        ].join("\n")
+      );
+    });
+
+    it("should leave stack frames alone if the root is the file system root", () => {
+      const input = "    at fn (/src/a.test.ts:1:2)";
+      expect(relativizeStackTrace("/", input)).toBe(input);
     });
   });
 

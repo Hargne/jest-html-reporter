@@ -3,6 +3,7 @@ import fs from "fs";
 import HTMLReporter from "./htmlreporter";
 import mockAggregatedResultSingle from "./__mock__/mockAggregatedResultSingle";
 import mockAggregatedResultMultiple from "./__mock__/mockAggregatedResultMultiple";
+import mockJestGlobalConfig from "./__mock__/mockJestGlobalConfig";
 import { JestHTMLReporterProps } from "./types";
 
 describe("HTMLReporter", () => {
@@ -64,6 +65,17 @@ describe("HTMLReporter", () => {
       );
 
       delete process.env.JEST_HTML_REPORTER_LOGO;
+    });
+  });
+
+  describe("suite path", () => {
+    it("should be relative to the root directory", async () => {
+      await renderReportToDOM({
+        jestConfig: { ...mockJestGlobalConfig, rootDir: "/mocked/path" },
+      });
+      expect(document.querySelector(".suite-path")?.textContent).toEqual(
+        "to/test.ts"
+      );
     });
   });
 

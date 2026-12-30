@@ -135,7 +135,11 @@ class HTMLReporter {
       class: "suite-info",
     });
 
-    accordionHeader.ele("div", { class: "suite-path" }, suite.testFilePath);
+    accordionHeader.ele(
+      "div",
+      { class: "suite-path" },
+      utils.toRelativePath(this.getRootDir(), suite.testFilePath)
+    );
     const executionTime = (suite.perfStats.end - suite.perfStats.start) / 1000;
     const suiteExecutionTimeClass = ["suite-time"];
     if (
@@ -344,7 +348,7 @@ class HTMLReporter {
               failureMsgDiv.ele(
                 "pre",
                 { class: "failureMsg" },
-                utils.sanitizeOutput(suite.failureMessage)
+                this.formatStackTrace(suite.failureMessage)
               );
             }
             return;
@@ -406,7 +410,7 @@ class HTMLReporter {
                     failureMsgDiv.ele(
                       "pre",
                       { class: "failureMsg" },
-                      utils.sanitizeOutput(failureMsg)
+                      this.formatStackTrace(failureMsg)
                     );
                   });
               }
@@ -465,7 +469,7 @@ class HTMLReporter {
           logElement.ele(
             "pre",
             { class: "suite-consolelog-item-origin" },
-            utils.sanitizeOutput(log.origin)
+            this.formatStackTrace(log.origin)
           );
         }
         logElement.ele(
@@ -520,6 +524,21 @@ class HTMLReporter {
       }
       return container;
     }
+  }
+
+  /**
+   * The project root. Jest does not provide its config to test results
+   * processors, in which case the working directory is used.
+   */
+  private getRootDir() {
+    return this.jestConfig?.rootDir ?? process.cwd();
+  }
+
+  private formatStackTrace(text: string) {
+    return utils.relativizeStackTrace(
+      this.getRootDir(),
+      utils.sanitizeOutput(text)
+    );
   }
 
   /**

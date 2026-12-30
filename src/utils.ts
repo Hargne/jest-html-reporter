@@ -88,6 +88,32 @@ export function replaceRootDirInPath(
   );
 }
 
+// Shortens an absolute file path to be relative to the given root directory
+export function toRelativePath(rootDir: string, filePath: string): string {
+  return path.isAbsolute(filePath)
+    ? path.relative(rootDir, filePath)
+    : filePath;
+}
+
+const STACK_FRAME = /^\s+at /;
+
+// Removes the root directory from the stack trace lines of the given text.
+// Other lines are left as they are, since paths there may be part of the error.
+export function relativizeStackTrace(rootDir: string, text: string): string {
+  const prefix = rootDir.endsWith(path.sep) ? rootDir : rootDir + path.sep;
+  if (prefix === path.sep) {
+    return text;
+  }
+  return text
+    .split("\n")
+    .map((line) =>
+      STACK_FRAME.test(line)
+        ? line.split(`file://${prefix}`).join("").split(prefix).join("")
+        : line
+    )
+    .join("\n");
+}
+
 export function sortAlphabetically(a: string, b: string, reversed = false) {
   if ((!reversed && a < b) || (reversed && a > b)) {
     return -1;
