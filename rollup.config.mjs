@@ -12,7 +12,15 @@ const config = {
     exports: "default",
     sourcemap: false,
   },
-  external: ["xmlbuilder", "fs", "path", "dateformat", "mkdirp", "strip-ansi"],
+  external: [
+    "xmlbuilder",
+    "fs",
+    "path",
+    "url",
+    "dateformat",
+    "mkdirp",
+    "strip-ansi",
+  ],
   plugins: [
     resolve({
       jsnext: true,
