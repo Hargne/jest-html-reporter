@@ -591,7 +591,7 @@
   resolved "https://registry.yarnpkg.com/react-is/-/react-is-19.2.8.tgz#09826f9fbc187bc668e3e5c62edc001f804d5018"
   integrity sha512-s5un28nYxKJw5gvUHyW5PCC28CvBqLu9r3cWgzHT4Vo/5fqqkFcdRYsGcKf50WMPpjjFZS5d76fn3YCo2njKwQ==
 
-"@jest/reporters@30.5.1", "@jest/reporters@^30.0.2":
+"@jest/reporters@30.5.1":
   version "30.5.1"
   resolved "https://registry.yarnpkg.com/@jest/reporters/-/reporters-30.5.1.tgz#5e7dd01fa614fee81ff140bf48d32057bfec23b7"
   integrity sha512-RbUXIfv85KxitJn4l3MpAoMilkvXe2QCO5lXxHWftywo/VdZ5vkEoHRDgphcxP6qmoIkUaN8/UZj6NhdkIFdJg==

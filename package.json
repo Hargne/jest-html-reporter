@@ -40,9 +40,6 @@
     "node": ">=14.0.0"
   },
   "dependencies": {
-    "@jest/reporters": "^30.0.2",
-    "@jest/test-result": "^30.0.2",
-    "@jest/types": "^30.0.1",
     "dateformat": "3.0.2",
     "mkdirp": "^1.0.3",
     "strip-ansi": "6.0.1",
@@ -54,6 +51,8 @@
   "devDependencies": {
     "@eslint/js": "^9.19.0",
     "@jest/console": "^30.0.2",
+    "@jest/test-result": "^30.0.2",
+    "@jest/types": "^30.0.1",
     "@rollup/plugin-commonjs": "^28.0.2",
     "@rollup/plugin-node-resolve": "^16.0.0",
     "@rollup/plugin-terser": "^1.0.0",
