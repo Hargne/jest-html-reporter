@@ -2,6 +2,7 @@ import type { TestResult } from "@jest/test-result";
 import { promises as fs } from "fs";
 import stripAnsi from "strip-ansi";
 import path from "path";
+import { pathToFileURL } from "url";
 
 export function logMessage(
   type: "default" | "success" | "error",
@@ -105,11 +106,12 @@ export function relativizeStackTrace(rootDir: string, text: string): string {
   if (prefix === path.sep) {
     return text;
   }
+  const urlPrefix = pathToFileURL(prefix).href;
   return text
     .split("\n")
     .map((line) =>
       STACK_FRAME.test(line)
-        ? line.split(`file://${prefix}`).join("").split(prefix).join("")
+        ? line.split(urlPrefix).join("").split(prefix).join("")
         : line
     )
     .join("\n");

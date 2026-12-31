@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { pathToFileURL } from "url";
 import {
   appendToHTML,
   logError,
@@ -108,20 +109,31 @@ describe("utils", () => {
 
   describe("relativizeStackTrace", () => {
     it("should shorten stack frames but not the error message", () => {
+      const rootDir = path.resolve("/repo");
+      const testFile = path.join(rootDir, "src", "a.test.ts");
+      const moduleUrl = pathToFileURL(path.join(rootDir, "src", "b.mjs")).href;
       const input = [
-        "Error: Expected /repo/src/a.ts to exist",
-        "    at fn (/repo/src/a.test.ts:1:2)",
-        "    at file:///repo/src/b.mjs:3:4",
+        `Error: Expected ${testFile} to exist`,
+        `    at fn (${testFile}:1:2)`,
+        `    at ${moduleUrl}:3:4`,
         "    at other (/elsewhere/c.js:5:6)",
       ].join("\n");
-      expect(relativizeStackTrace("/repo", input)).toBe(
+      expect(relativizeStackTrace(rootDir, input)).toBe(
         [
-          "Error: Expected /repo/src/a.ts to exist",
-          "    at fn (src/a.test.ts:1:2)",
+          `Error: Expected ${testFile} to exist`,
+          `    at fn (${path.join("src", "a.test.ts")}:1:2)`,
           "    at src/b.mjs:3:4",
           "    at other (/elsewhere/c.js:5:6)",
         ].join("\n")
       );
+    });
+
+    it("should shorten file URLs if the root directory contains a space", () => {
+      const rootDir = path.resolve("/my repo");
+      const moduleUrl = pathToFileURL(path.join(rootDir, "src", "b.mjs")).href;
+      expect(
+        relativizeStackTrace(rootDir, `    at fn (${moduleUrl}:3:4)`)
+      ).toBe("    at fn (src/b.mjs:3:4)");
     });
 
     it("should leave stack frames alone if the root is the file system root", () => {
